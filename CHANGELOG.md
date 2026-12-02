@@ -6,6 +6,17 @@ This project uses [towncrier](https://towncrier.readthedocs.io/) and the changes
 
 <!-- towncrier release notes start -->
 
+## [mammos-parser 0.1.1](https://github.com/MaMMoS-project/mammos-parser/tree/0.1.1) – 2026-12-02
+
+### Added
+
+- Optionally save Kuz'min plots for manual inspection.
+
+### Changed
+
+- Round entities to a sensible number of digits.
+
+
 ## [mammos-parser 0.1.0](https://github.com/MaMMoS-project/mammos-parser/tree/0.1.0) – 2026-04-22
 
 ### Added
