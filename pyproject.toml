@@ -10,6 +10,7 @@ authors = [
   { name = "Samuel Holt" },
   { name = "Swapneel Amit Pathak" },
   { name = "Andrea Petrocchi" },
+  { name = "Michael Adams" },
   { name = "Hans Fangohr" },
 ]
 description = "Parse datasets from the MaMMoS project partners"
