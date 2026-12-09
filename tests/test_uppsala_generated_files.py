@@ -397,10 +397,10 @@ def test_compute_Ku_force_theorem(tmp_path: Path) -> None:
 
 def test_Tc_Cv_one_peak():
     data = me.EntityCollection(
-        T=me.T([10, 20, 30, 40, 50]),
+        T=me.Entity("Temperature", [10, 20, 30, 40, 50]),
         Cv=me.Entity("IsochoricHeatCapacity", [1, 2, 4, 8, 2]),
     )
-    Tc_Cv = create_files._Tc_from_Cv(data, me.Tc(42))
+    Tc_Cv = create_files._Tc_from_Cv(data, me.Entity("CurieTemperature", 42))
     assert Tc_Cv.ontology_label == "CurieTemperature"
     assert Tc_Cv.value == 40
     assert Tc_Cv.unit == "K"
@@ -408,29 +408,34 @@ def test_Tc_Cv_one_peak():
 
 def test_Tc_Cv_multiple_peaks():
     data = me.EntityCollection(
-        T=me.T([10, 20, 30, 40, 50]),
+        T=me.Entity("Temperature", [10, 20, 30, 40, 50]),
         Cv=me.Entity("IsochoricHeatCapacity", [1, 6, 4, 8, 2]),
     )
-    Tc_Cv = create_files._Tc_from_Cv(data, me.Tc(42))
+    Tc_Cv = create_files._Tc_from_Cv(data, me.Entity("CurieTemperature", 42))
     assert Tc_Cv.ontology_label == "CurieTemperature"
     assert Tc_Cv.value == 40
     assert Tc_Cv.unit == "K"
 
     # different guess from Kuzmin:
-    Tc_Cv = create_files._Tc_from_Cv(data, me.Tc(10))
+    Tc_Cv = create_files._Tc_from_Cv(data, me.Entity("CurieTemperature", 10))
     assert Tc_Cv.value == 20
 
 
 def test_Tc_U_L():
     data1 = me.EntityCollection(
-        T=me.T([10, 20, 30, 40]),
+        T=me.Entity("Temperature", [10, 20, 30, 40]),
         U_L=me.Entity("SpontaneousMagnetization", [0.67, 0.67, 0.20, 0.20]),
     )
     data2 = me.EntityCollection(
-        T=me.T([10, 20, 30, 40]),
+        T=me.Entity("Temperature", [10, 20, 30, 40]),
         U_L=me.Entity("SpontaneousMagnetization", [0.66, 0.66, 0.25, 0.25]),
     )
-    Tc_U_L = create_files._Tc_from_U_L(data1, data2, me.Tc(22), me.Tc(20))
+    Tc_U_L = create_files._Tc_from_U_L(
+        data1,
+        data2,
+        me.Entity("CurieTemperature", 22),
+        me.Entity("CurieTemperature", 20),
+    )
     assert Tc_U_L.ontology_label == "CurieTemperature"
     assert np.isclose(Tc_U_L.value, 21.666666666666)
     assert Tc_U_L.unit == "K"
@@ -439,15 +444,20 @@ def test_Tc_U_L():
 def test_Tc_U_L_initial_overlap_selects_late_crossing():
     # Curves overlap initially around U_L = 0.67, then diverge and cross again at 35 K.
     data1 = me.EntityCollection(
-        T=me.T([0, 10, 20, 30, 40, 50, 60], "K"),
+        T=me.Entity("Temperature", [0, 10, 20, 30, 40, 50, 60], "K"),
         U_L=me.Entity("BinderCumulant", [0.67, 0.67, 0.67, 0.60, 0.30, 0.20, 0.20]),
     )
     data2 = me.EntityCollection(
-        T=me.T([0, 10, 20, 30, 40, 50, 60], "K"),
+        T=me.Entity("Temperature", [0, 10, 20, 30, 40, 50, 60], "K"),
         U_L=me.Entity("BinderCumulant", [0.67, 0.67, 0.62, 0.50, 0.40, 0.30, 0.20]),
     )
 
-    Tc_U_L = create_files._Tc_from_U_L(data1, data2, me.Tc(38), me.Tc(40))
+    Tc_U_L = create_files._Tc_from_U_L(
+        data1,
+        data2,
+        me.Entity("CurieTemperature", 38),
+        me.Entity("CurieTemperature", 40),
+    )
     assert Tc_U_L.ontology_label == "CurieTemperature"
     assert np.isclose(Tc_U_L.value, 35.0)
     assert Tc_U_L.unit == "K"
@@ -455,14 +465,19 @@ def test_Tc_U_L_initial_overlap_selects_late_crossing():
 
 def test_Tc_U_L_multi_crossing():
     data1 = me.EntityCollection(
-        T=me.T([10, 20, 30, 40, 50, 60]),
+        T=me.Entity("Temperature", [10, 20, 30, 40, 50, 60]),
         U_L=me.Entity("SpontaneousMagnetization", [0.67, 0.67, 0.20, 0.25, 0.20, 0.25]),
     )
     data2 = me.EntityCollection(
-        T=me.T([10, 20, 30, 40, 50, 60]),
+        T=me.Entity("Temperature", [10, 20, 30, 40, 50, 60]),
         U_L=me.Entity("SpontaneousMagnetization", [0.66, 0.66, 0.25, 0.20, 0.25, 0.20]),
     )
-    Tc_U_L = create_files._Tc_from_U_L(data1, data2, me.Tc(22), me.Tc(20))
+    Tc_U_L = create_files._Tc_from_U_L(
+        data1,
+        data2,
+        me.Entity("CurieTemperature", 22),
+        me.Entity("CurieTemperature", 20),
+    )
     assert Tc_U_L.ontology_label == "CurieTemperature"
     assert np.isclose(Tc_U_L.value, 21.666666666)
     assert Tc_U_L.unit == "K"
@@ -470,20 +485,27 @@ def test_Tc_U_L_multi_crossing():
 
 def test_Tc_U_L_multi_crossing_mismatch():
     data1 = me.EntityCollection(
-        T=me.T([10, 20, 30, 40, 50, 60]),
+        T=me.Entity("Temperature", [10, 20, 30, 40, 50, 60]),
         U_L=me.Entity("SpontaneousMagnetization", [0.67, 0.67, 0.20, 0.25, 0.20, 0.25]),
     )
     data2 = me.EntityCollection(
-        T=me.T([10, 20, 30, 40, 50, 60]),
+        T=me.Entity("Temperature", [10, 20, 30, 40, 50, 60]),
         U_L=me.Entity("SpontaneousMagnetization", [0.66, 0.66, 0.25, 0.20, 0.25, 0.20]),
     )
     with pytest.raises(RuntimeError):
-        create_files._Tc_from_U_L(data1, data2, me.Tc(22), me.Tc(40))
+        create_files._Tc_from_U_L(
+            data1,
+            data2,
+            me.Entity("CurieTemperature", 22),
+            me.Entity("CurieTemperature", 40),
+        )
 
 
 def test_compute_Tc_without_MC_2_returns_Cv_peak(tmp_path: Path):
-    T = me.T([0, 10, 20, 30, 40, 50, 60], "K")
-    Ms = kuzmin_formula(Ms_0=me.Ms(800, "kA/m"), T_c=40.5, s=0.5, T=T)
+    T = me.Entity("Temperature", [0, 10, 20, 30, 40, 50, 60], "K")
+    Ms = kuzmin_formula(
+        Ms_0=me.Entity("SpontaneousMagnetization", 800, "kA/m"), T_c=40.5, s=0.5, T=T
+    )
     # peaks in Cv at 20 K and 40 K
     Cv = me.Entity("IsochoricHeatCapacity", [1, 2, 7, 3, 10, 3, 1], "eV/K")
     U_L = me.Entity("BinderCumulant", [0.7, 0.7, 0.7, 0.7, 0.4, 0.2, 0.2])
@@ -501,10 +523,14 @@ def test_compute_Tc_without_MC_2_returns_Cv_peak(tmp_path: Path):
 
 
 def test_compute_Tc_with_MC_2_returns_binder_crossing(tmp_path: Path):
-    T_1 = me.T([0, 10, 20, 30, 40, 50, 60], "K")
-    T_2 = me.T([0, 15, 30, 45, 60], "K")
-    Ms_1 = kuzmin_formula(Ms_0=me.Ms(800, "kA/m"), T_c=40.5, s=0.5, T=T_1)
-    Ms_2 = kuzmin_formula(Ms_0=me.Ms(800, "kA/m"), T_c=40.5, s=0.5, T=T_2)
+    T_1 = me.Entity("Temperature", [0, 10, 20, 30, 40, 50, 60], "K")
+    T_2 = me.Entity("Temperature", [0, 15, 30, 45, 60], "K")
+    Ms_1 = kuzmin_formula(
+        Ms_0=me.Entity("SpontaneousMagnetization", 800, "kA/m"), T_c=40.5, s=0.5, T=T_1
+    )
+    Ms_2 = kuzmin_formula(
+        Ms_0=me.Entity("SpontaneousMagnetization", 800, "kA/m"), T_c=40.5, s=0.5, T=T_2
+    )
     # peaks in Cv at 40 K resp. 30 K
     Cv_1 = me.Entity("IsochoricHeatCapacity", [1, 2, 3, 5, 10, 3, 1], "eV/K")
     Cv_2 = me.Entity("IsochoricHeatCapacity", [1, 2, 10, 3, 1], "eV/K")

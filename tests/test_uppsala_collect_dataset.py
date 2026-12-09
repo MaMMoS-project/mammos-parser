@@ -50,10 +50,13 @@ def test_complete_datasets(tmp_path: Path):
 
     # add required file content
     me.EntityCollection(
-        Js=me.Js(2, "T"),
-        Ms=me.Ms((2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field())),
+        Js=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
+        Ms=me.Entity(
+            "SpontaneousMagnetization",
+            (2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field()),
+        ),
         Ku=me.Entity("UniaxialAnisotropyConstant", 1.5, "MJ/m3"),
-        Tc=me.Tc(1000, "K"),
+        Tc=me.Entity("CurieTemperature", 1000, "K"),
     ).to_yaml(tmp_path / "intrinsic_properties.yaml")
     (tmp_path / "UppASD" / "MC_1" / "inpsd.dat").write_text("ncell 10 10 10")
     (tmp_path / "UppASD" / "MC_1" / "thermal.dat").write_text(
@@ -63,12 +66,13 @@ def test_complete_datasets(tmp_path: Path):
     # Numbers of thermal.dat and thermal.csv do not match but the parser does not check
     # for that because thermal.csv is (supposed to be) auto-generated.
     me.EntityCollection(
-        T=me.T([1, 10, 100], "K"),
-        Ms=me.Ms([500, 600, 700], "kA/m"),
-        Js=me.Js(
+        T=me.Entity("Temperature", [1, 10, 100], "K"),
+        Ms=me.Entity("SpontaneousMagnetization", [500, 600, 700], "kA/m"),
+        Js=me.Entity(
+            "SpontaneousMagneticPolarization",
             ([500, 600, 700] * u.kA / u.m).to(
                 "T", equivalencies=u.magnetic_flux_field()
-            )
+            ),
         ),
         E=me.Entity("HelmholtzEnergy", [1.0, 2.0, 3.0], "eV"),
         Cv=me.Entity("IsochoricHeatCapacity", [0.1, 0.2, 0.3], "eV/K"),
@@ -84,50 +88,65 @@ def test_complete_datasets(tmp_path: Path):
     # break intrinsic_properties.yaml
     # missing Tc
     me.EntityCollection(
-        Js=me.Js(2, "T"),
-        Ms=me.Ms((2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field())),
+        Js=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
+        Ms=me.Entity(
+            "SpontaneousMagnetization",
+            (2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field()),
+        ),
         Ku=me.Entity("UniaxialAnisotropyConstant", 1.5, "MJ/m3"),
     ).to_yaml(tmp_path / "intrinsic_properties.yaml")
     assert not uppsala.validate_dataset(tmp_path)
     # Tc is a quantity
     me.EntityCollection(
-        Js=me.Js(2, "T"),
-        Ms=me.Ms((2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field())),
+        Js=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
+        Ms=me.Entity(
+            "SpontaneousMagnetization",
+            (2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field()),
+        ),
         Ku=me.Entity("UniaxialAnisotropyConstant", 1.5, "MJ/m3"),
-        Tc=me.Tc(100, "K").q,
+        Tc=me.Entity("CurieTemperature", 100, "K").q,
     ).to_yaml(tmp_path / "intrinsic_properties.yaml")
     assert not uppsala.validate_dataset(tmp_path)
     # Tc is a number
     me.EntityCollection(
-        Js=me.Js(2, "T"),
-        Ms=me.Ms((2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field())),
+        Js=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
+        Ms=me.Entity(
+            "SpontaneousMagnetization",
+            (2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field()),
+        ),
         Ku=me.Entity("UniaxialAnisotropyConstant", 1.5, "MJ/m3"),
-        Tc=me.Tc(100, "K").value,
+        Tc=me.Entity("CurieTemperature", 100, "K").value,
     ).to_yaml(tmp_path / "intrinsic_properties.yaml")
     assert not uppsala.validate_dataset(tmp_path)
     # Tc is of the wrong entity type
     me.EntityCollection(
-        Js=me.Js(2, "T"),
-        Ms=me.Ms((2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field())),
+        Js=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
+        Ms=me.Entity(
+            "SpontaneousMagnetization",
+            (2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field()),
+        ),
         Ku=me.Entity("UniaxialAnisotropyConstant", 1.5, "MJ/m3"),
-        Tc=me.Js(2, "T"),
+        Tc=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
     ).to_yaml(tmp_path / "intrinsic_properties.yaml")
     assert not uppsala.validate_dataset(tmp_path)
     # revert file contents for remaining checks
     me.EntityCollection(
-        Js=me.Js(2, "T"),
-        Ms=me.Ms((2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field())),
+        Js=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
+        Ms=me.Entity(
+            "SpontaneousMagnetization",
+            (2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field()),
+        ),
         Ku=me.Entity("UniaxialAnisotropyConstant", 1.5, "MJ/m3"),
-        Tc=me.Tc(1000, "K"),
+        Tc=me.Entity("CurieTemperature", 1000, "K"),
     ).to_yaml(tmp_path / "intrinsic_properties.yaml")
     assert uppsala.validate_dataset(tmp_path)
 
     # break thermal.csv file
     # missing Cv
     me.EntityCollection(
-        T=me.T([1, 10, 100], "K"),
-        Ms=me.Ms([500, 600, 700], "kA/m"),
-        Js=me.Js([0.6, 0.7, 0.8], "T"),
+        T=me.Entity("Temperature", [1, 10, 100], "K"),
+        Ms=me.Entity("SpontaneousMagnetization", [500, 600, 700], "kA/m"),
+        Js=me.Entity("SpontaneousMagneticPolarization", [0.6, 0.7, 0.8], "T"),
         E=me.Entity("HelmholtzEnergy", [1.0, 2.0, 3.0], "eV"),
         chi=me.Entity("MagneticSusceptibility", [1.0, 2.0, 3.0]),
         U_L=me.Entity("BinderCumulant", [0.7, 0.6, 0.5]),
@@ -135,9 +154,9 @@ def test_complete_datasets(tmp_path: Path):
     assert not uppsala.validate_dataset(tmp_path)
     # Ms is a quantity
     me.EntityCollection(
-        T=me.T([1, 10, 100], "K"),
-        Ms=me.Ms([500, 600, 700], "kA/m").q,
-        Js=me.Js([0.6, 0.7, 0.8], "T"),
+        T=me.Entity("Temperature", [1, 10, 100], "K"),
+        Ms=me.Entity("SpontaneousMagnetization", [500, 600, 700], "kA/m").q,
+        Js=me.Entity("SpontaneousMagneticPolarization", [0.6, 0.7, 0.8], "T"),
         E=me.Entity("HelmholtzEnergy", [1.0, 2.0, 3.0], "eV"),
         Cv=me.Entity("IsochoricHeatCapacity", [0.1, 0.2, 0.3], "eV/K"),
         chi=me.Entity("MagneticSusceptibility", [1.0, 2.0, 3.0]),
@@ -146,9 +165,9 @@ def test_complete_datasets(tmp_path: Path):
     assert not uppsala.validate_dataset(tmp_path)
     # Ms is a value
     me.EntityCollection(
-        T=me.T([1, 10, 100], "K"),
-        Ms=me.Ms([500, 600, 700], "kA/m").value,
-        Js=me.Js([0.6, 0.7, 0.8], "T"),
+        T=me.Entity("Temperature", [1, 10, 100], "K"),
+        Ms=me.Entity("SpontaneousMagnetization", [500, 600, 700], "kA/m").value,
+        Js=me.Entity("SpontaneousMagneticPolarization", [0.6, 0.7, 0.8], "T"),
         E=me.Entity("HelmholtzEnergy", [1.0, 2.0, 3.0], "eV"),
         Cv=me.Entity("IsochoricHeatCapacity", [0.1, 0.2, 0.3], "eV/K"),
         chi=me.Entity("MagneticSusceptibility", [1.0, 2.0, 3.0]),
@@ -157,20 +176,20 @@ def test_complete_datasets(tmp_path: Path):
     assert not uppsala.validate_dataset(tmp_path)
     # Cv is the wrong entity
     me.EntityCollection(
-        T=me.T([1, 10, 100], "K"),
-        Ms=me.Ms([500, 600, 700], "kA/m"),
-        Js=me.Js([0.6, 0.7, 0.8], "T"),
+        T=me.Entity("Temperature", [1, 10, 100], "K"),
+        Ms=me.Entity("SpontaneousMagnetization", [500, 600, 700], "kA/m"),
+        Js=me.Entity("SpontaneousMagneticPolarization", [0.6, 0.7, 0.8], "T"),
         E=me.Entity("HelmholtzEnergy", [1.0, 2.0, 3.0], "eV"),
-        Cv=me.T([1, 10, 100]),
+        Cv=me.Entity("Temperature", [1, 10, 100]),
         chi=me.Entity("MagneticSusceptibility", [1.0, 2.0, 3.0]),
         U_L=me.Entity("BinderCumulant", [0.7, 0.6, 0.5]),
     ).to_csv(tmp_path / "UppASD/MC_1/thermal.csv")
     assert not uppsala.validate_dataset(tmp_path)
     # revert file contents for remaining checks
     me.EntityCollection(
-        T=me.T([1, 10, 100], "K"),
-        Ms=me.Ms([500, 600, 700], "kA/m"),
-        Js=me.Js([0.6, 0.7, 0.8], "T"),
+        T=me.Entity("Temperature", [1, 10, 100], "K"),
+        Ms=me.Entity("SpontaneousMagnetization", [500, 600, 700], "kA/m"),
+        Js=me.Entity("SpontaneousMagneticPolarization", [0.6, 0.7, 0.8], "T"),
         E=me.Entity("HelmholtzEnergy", [1.0, 2.0, 3.0], "eV"),
         Cv=me.Entity("IsochoricHeatCapacity", [0.1, 0.2, 0.3], "eV/K"),
         chi=me.Entity("MagneticSusceptibility", [1.0, 2.0, 3.0]),
@@ -209,19 +228,23 @@ def test_complete_datasets(tmp_path: Path):
 
     # # overwrite with a file with incompatible Js and Ms
     # me.EntityCollection(
-    #     Js=me.Js(2, "T"),
-    #     Ms=me.Ms(2, "A/m"),
+    #     Js=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
+    #     Ms=me.Entity("SpontaneousMagnetization", 2, "A/m"),
     #     Ku=me.Entity("UniaxialAnisotropyConstant", 1.5, "MJ/m3"),
-    #     Tc=me.Tc(1000, "K"),
+    #     Tc=me.Entity("CurieTemperature", 1000, "K"),
     # ).to_yaml(tmp_path / "intrinsic_properties.yaml")
     # assert not uppsala.validate_dataset(tmp_path)
 
     # # revert file for the remaining checks
     # me.EntityCollection(
-    #     Js=me.Js(2, "T"),
-    #     Ms=me.Ms((2 * u.T).to("kA/m", equivalencies=u.magnetic_flux_field())),
+    #     Js=me.Entity("SpontaneousMagneticPolarization", 2, "T"),
+    #     Ms=me.Entity(
+    #         "SpontaneousMagnetization",
+    #         (2 * u.T).to("kA/m",
+    #         equivalencies=u.magnetic_flux_field())
+    #     ),
     #     Ku=me.Entity("UniaxialAnisotropyConstant", 1.5, "MJ/m3"),
-    #     Tc=me.Tc(1000, "K"),
+    #     Tc=me.Entity("CurieTemperature", 1000, "K"),
     # ).to_yaml(tmp_path / "intrinsic_properties.yaml")
 
     # second calculation mode in addition: not allowed

@@ -116,7 +116,10 @@ def compute_spontaneous_magnetization(
             )
         total_moment += moment * round(primary_directions[0]) * u.mu_B
 
-    return me.Ms(round((total_moment / unit_cell_volume(file_path)).to("kA/m"), 1))
+    return me.Entity(
+        "SpontaneousMagnetization",
+        round((total_moment / unit_cell_volume(file_path)).to("kA/m"), 1),
+    )
 
 
 def compute_Ku(
@@ -218,7 +221,9 @@ def _Tc_from_Cv(
         idx = np.argmin(np.abs(Tc_Cv - Tc_kuzmin.q))
         Tc_Cv = Tc_Cv[idx]
 
-    Tc_Cv = me.Tc(Tc_Cv.item(), description="Tc from peak in specific heat")
+    Tc_Cv = me.Entity(
+        "CurieTemperature", Tc_Cv.item(), description="Tc from peak in specific heat"
+    )
     logger.info("Tc from Cv peak: %s", Tc_Cv)
     peak_Cv = temperature_data.Cv.q[
         np.argmin(np.abs(temperature_data.T.value - Tc_Cv.value))
@@ -312,7 +317,8 @@ def _Tc_from_U_L(
             f"With initial guess from Cv ({Tc_Cv}) got: {crossing_cv}"
         )
 
-    Tc_U_L = me.Tc(
+    Tc_U_L = me.Entity(
+        "CurieTemperature",
         crossing_kuzmin,
         unit=temperature_data_1.T.unit,
         description="Tc from crossing of Binder cumulant from MC_1 and MC_2.",
@@ -356,7 +362,10 @@ def generate_intrinsic_properties_yaml(base_path: Path, save_kuzmin_plot: bool) 
     """Collect intrinsic properties."""
     logger.info(f"Generating '{base_path}/intrinsic_properties.yaml'")
     Ms = compute_spontaneous_magnetization(base_path / "RSPt/gs_x/out_last")
-    Js = me.Js(round(Ms.q.to("T", equivalencies=u.magnetic_flux_field()), 3))
+    Js = me.Entity(
+        "SpontaneousMagneticPolarization",
+        round(Ms.q.to("T", equivalencies=u.magnetic_flux_field()), 3),
+    )
     Ku = compute_Ku(base_path)
     Tc = compute_Tc(base_path, save_kuzmin_plot=save_kuzmin_plot)
 
@@ -387,9 +396,12 @@ def generate_mc_output(base_path: Path, mc_dirname: str) -> None:
             f"temperature points, got {len(raw_data.index)}."
         )
 
-    T = me.T(raw_data["T"], "K")
+    T = me.Entity("Temperature", raw_data["T"], "K")
     M_per_atom = raw_data["<M>"].to_numpy() * u.mu_B
-    Ms = me.Ms(round((M_per_atom * atom_count / volume).to("kA/m"), 1))
+    Ms = me.Entity(
+        "SpontaneousMagnetization",
+        round((M_per_atom * atom_count / volume).to("kA/m"), 1),
+    )
     E_per_atom = raw_data["<E>"].to_numpy() * u.mRy
     E = me.Entity("HelmholtzEnergy", round((E_per_atom * atom_count).to("eV"), 6))
 
@@ -405,7 +417,10 @@ def generate_mc_output(base_path: Path, mc_dirname: str) -> None:
         description="Temperature-dependent quantities computed with UppASD",
         T=T,
         Ms=Ms,
-        Js=me.Js(round(Ms.q.to("T", equivalencies=u.magnetic_flux_field()), 3)),
+        Js=me.Entity(
+            "SpontaneousMagneticPolarization",
+            round(Ms.q.to("T", equivalencies=u.magnetic_flux_field()), 3),
+        ),
         E=E,
         Cv=Cv,
         chi=chi,
