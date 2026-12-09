@@ -130,6 +130,32 @@ def test_compute_magnetization_multiple(tmp_path: Path) -> None:
     assert Ms.ontology_label == "SpontaneousMagnetization"
 
 
+def test_compute_magnetization_total_moment_negative(tmp_path: Path) -> None:
+    (tmp_path / "out_last").write_text(
+        dedent(
+            """
+                                    MPI RSPT
+            RSPt version number:         rspt.6.0102221136
+            ...
+            unit cell volume:  356.544214294180
+            ...
+            ID:0102010100-o   Total moment [J=L+S] (mu_B):      1.219270E+00     1.219270E+00
+            ID:0102010100-o   Direction of J (Cartesian):       0.00000015 -0.00012504 -0.99999999
+
+            ID:0101010100-o   Total moment [J=L+S] (mu_B):      5.225046E-03     5.225046E-03
+            ID:0101010100-o   Direction of J (Cartesian):      -0.00000002 -0.00002686  1.00000000
+            """  # noqa: E501
+        )
+    )
+    unit_cell_volume = 356.544214294180 * u.constants.a0**3
+    ref_Ms = ((-1.219270e00 + 5.225046e-03) * u.mu_B / unit_cell_volume).to("kA/m")
+
+    Ms = create_files.compute_spontaneous_magnetization(tmp_path / "out_last")
+    assert Ms.value == approx(round(abs(ref_Ms.value), 1), rel=1e-6)
+    assert Ms.unit == "kA/m"
+    assert Ms.ontology_label == "SpontaneousMagnetization"
+
+
 def test_compute_magnetization_missing_direction_raises_runtimeerror(tmp_path: Path):
     (tmp_path / "out_last").write_text(
         dedent(
