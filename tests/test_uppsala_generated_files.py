@@ -493,7 +493,7 @@ def test_compute_Tc_without_MC_2_returns_Cv_peak(tmp_path: Path):
         tmp_path / "UppASD/MC_1/thermal.csv"
     )
 
-    Tc = create_files.compute_Tc(tmp_path)
+    Tc = create_files.compute_Tc(tmp_path, save_kuzmin_plot=False)
     assert Tc.value == 40.0
     assert Tc.unit == "K"
     assert Tc.ontology_label == "CurieTemperature"
@@ -522,7 +522,7 @@ def test_compute_Tc_with_MC_2_returns_binder_crossing(tmp_path: Path):
         tmp_path / "UppASD/MC_2/thermal.csv"
     )
 
-    Tc = create_files.compute_Tc(tmp_path)
+    Tc = create_files.compute_Tc(tmp_path, save_kuzmin_plot=False)
     assert Tc.value == approx(35.0)
     assert Tc.unit == "K"
     assert Tc.ontology_label == "CurieTemperature"
