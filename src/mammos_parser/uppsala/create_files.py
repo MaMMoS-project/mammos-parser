@@ -116,9 +116,11 @@ def compute_spontaneous_magnetization(
             )
         total_moment += moment * round(primary_directions[0]) * u.mu_B
 
+    # The direction of the local moment has no physical meaning and we therefore always
+    # return the absolute value.
     return me.Entity(
         "SpontaneousMagnetization",
-        round((total_moment / unit_cell_volume(file_path)).to("kA/m"), 1),
+        round((abs(total_moment) / unit_cell_volume(file_path)).to("kA/m"), 1),
     )
 
 
