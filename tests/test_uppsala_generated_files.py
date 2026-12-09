@@ -82,7 +82,7 @@ def test_compute_magnetization_single(tmp_path: Path) -> None:
     ref_Ms = (1.598663e-01 * u.mu_B / unit_cell_volume).to("kA/m")
 
     Ms = create_files.compute_spontaneous_magnetization(tmp_path / "out_last")
-    assert Ms.value == approx(ref_Ms.value, rel=1e-6)
+    assert Ms.value == approx(round(ref_Ms.value, 1), rel=1e-6)
     assert Ms.unit == "kA/m"
     assert Ms.ontology_label == "SpontaneousMagnetization"
 
@@ -125,7 +125,7 @@ def test_compute_magnetization_multiple(tmp_path: Path) -> None:
     ).to("kA/m")
 
     Ms = create_files.compute_spontaneous_magnetization(tmp_path / "out_last")
-    assert Ms.value == approx(ref_Ms.value, rel=1e-6)
+    assert Ms.value == approx(round(ref_Ms.value, 1), rel=1e-6)
     assert Ms.unit == "kA/m"
     assert Ms.ontology_label == "SpontaneousMagnetization"
 
@@ -232,7 +232,7 @@ def test_compute_Ku_total_energy_difference(tmp_path: Path) -> None:
     Ez = -17483.270416975
     ref_Ku = ((Ex - Ez) * u.Ry / unit_cell_volume).to("MJ/m3")
     Ku = create_files.compute_Ku(tmp_path)
-    assert Ku.value == approx(ref_Ku.value)
+    assert Ku.value == approx(round(ref_Ku.value, 2))
     assert Ku.unit == "MJ/m^3"
     assert Ku.ontology_label == "UniaxialAnisotropyConstant"
 
@@ -261,7 +261,7 @@ def test_compute_Ku_total_energy_difference(tmp_path: Path) -> None:
     assert Ex - Ez < Ey - Ez  # ensure yz is larger to confirm we use it
     ref_Ku = ((Ey - Ez) * u.Ry / unit_cell_volume).to("MJ/m3")
     Ku = create_files.compute_Ku(tmp_path)
-    assert Ku.value == approx(ref_Ku.value)
+    assert Ku.value == approx(round(ref_Ku.value, 2))
     assert Ku.unit == "MJ/m^3"
     assert Ku.ontology_label == "UniaxialAnisotropyConstant"
 
@@ -289,7 +289,7 @@ def test_compute_Ku_total_energy_difference(tmp_path: Path) -> None:
     assert Ex - Ez > Ey - Ez  # ensure xz is larger to confirm we use it
     ref_Ku = ((Ex - Ez) * u.Ry / unit_cell_volume).to("MJ/m3")
     Ku = create_files.compute_Ku(tmp_path)
-    assert Ku.value == approx(ref_Ku.value)
+    assert Ku.value == approx(round(ref_Ku.value, 2))
     assert Ku.unit == "MJ/m^3"
     assert Ku.ontology_label == "UniaxialAnisotropyConstant"
 
@@ -347,7 +347,7 @@ def test_compute_Ku_force_theorem(tmp_path: Path) -> None:
     ev_z = -96.5273735366564
     ref_Ku = ((ev_x - ev_z) * u.Ry / unit_cell_volume).to("MJ/m3")
     Ku = create_files.compute_Ku(tmp_path)
-    assert Ku.value == approx(ref_Ku.value)
+    assert Ku.value == approx(round(ref_Ku.value, 2))
     assert Ku.unit == "MJ/m^3"
     assert Ku.ontology_label == "UniaxialAnisotropyConstant"
 
@@ -369,7 +369,7 @@ def test_compute_Ku_force_theorem(tmp_path: Path) -> None:
     assert ev_x - ev_z < ev_y - ev_z  # ensure yz is larger to confirm we use it
     ref_Ku = ((ev_y - ev_z) * u.Ry / unit_cell_volume).to("MJ/m3")
     Ku = create_files.compute_Ku(tmp_path)
-    assert Ku.value == approx(ref_Ku.value)
+    assert Ku.value == approx(round(ref_Ku.value, 2))
     assert Ku.unit == "MJ/m^3"
     assert Ku.ontology_label == "UniaxialAnisotropyConstant"
 
@@ -390,7 +390,7 @@ def test_compute_Ku_force_theorem(tmp_path: Path) -> None:
     assert ev_x - ev_z > ev_y - ev_z  # ensure xz is larger to confirm we use it
     ref_Ku = ((ev_x - ev_z) * u.Ry / unit_cell_volume).to("MJ/m3")
     Ku = create_files.compute_Ku(tmp_path)
-    assert Ku.value == approx(ref_Ku.value)
+    assert Ku.value == approx(round(ref_Ku.value, 2))
     assert Ku.unit == "MJ/m^3"
     assert Ku.ontology_label == "UniaxialAnisotropyConstant"
 
