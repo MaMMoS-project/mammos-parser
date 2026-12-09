@@ -26,8 +26,8 @@ classifiers = [
 requires-python = ">=3.11"
 dependencies = [
   "cerberus>=1.3.5",
-  "mammos-analysis",
-  "mammos-entity>=0.13.0,<0.15.0",
+  "mammos-analysis>=0.7.0",
+  "mammos-entity>=0.15.0",
   "numpy",
   "pandas",
   "rich",
@@ -44,9 +44,6 @@ Changelog = "https://mammos-project.github.io/mammos/changelog"
 
 [project.scripts]
 mammos-parser = "mammos_parser.main:main"
-
-[tool.hatch.metadata]  # TODO remove after next release of mammos-entity
-allow-direct-references = true
 
 [tool.ruff]
 target-version = "py311"
@@ -75,12 +72,11 @@ channels = [ "conda-forge" ]
 platforms = [ "osx-arm64", "linux-64", "osx-64", "win-64" ]
 
 [tool.pixi.dependencies]
-python = "==3.11"
+python = "=3.14"
 hatch = "*"
 ipython = "*"
 jupyterlab = ">3"
 nbval = "*"
-packaging = "<25"
 pre-commit = "*"
 pytest = "*"
 ruff = "*"
